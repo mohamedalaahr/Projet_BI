@@ -1,4 +1,3 @@
-# استبدل محتوى transformations.py بالكود التالي
 
 """
 Advanced Data Transformations & Analytics - Enterprise Edition
@@ -292,8 +291,6 @@ class AdvancedCustomerAnalytics:
         # Calculate additional features
         customer_features['AvgOrderValue'] = customer_features['Monetary'] / customer_features['Frequency']
         
-        # تنظيف البيانات - معالجة القيم اللانهائية والقيم الشاذة
-        # استبدال inf و -inf بـ NaN ثم بالقيمة 0
         customer_features = customer_features.replace([np.inf, -np.inf], np.nan)
         customer_features = customer_features.fillna(0)
         
@@ -311,11 +308,9 @@ class AdvancedCustomerAnalytics:
             0
         )
         
-        # تنظيف البيانات مرة أخرى بعد الحسابات
         customer_features = customer_features.replace([np.inf, -np.inf], np.nan)
         customer_features = customer_features.fillna(0)
         
-        # معالجة القيم الشاذة جداً باستخدام winsorization
         feature_cols = ['Frequency', 'Monetary', 'Recency', 'DeliveryRate', 'AvgOrderValue', 'LoyaltyScore']
         
         for col in feature_cols:
@@ -327,7 +322,6 @@ class AdvancedCustomerAnalytics:
         # Prepare for clustering
         features_for_clustering = customer_features[feature_cols].copy()
         
-        # التحقق من وجود قيم صالحة
         if features_for_clustering.isnull().all().all():
             logger.warning("⚠️ All features are null, using simple segmentation")
             return self._simple_segmentation_fallback(customer_features)
@@ -335,7 +329,6 @@ class AdvancedCustomerAnalytics:
         # Fill any remaining NaNs with 0
         features_for_clustering = features_for_clustering.fillna(0)
         
-        # التحقق من وجود بيانات كافية للتجميع
         if len(features_for_clustering) < 3:
             logger.warning("⚠️ Not enough customers for clustering, using simple segmentation")
             return self._simple_segmentation_fallback(customer_features)
@@ -344,10 +337,8 @@ class AdvancedCustomerAnalytics:
             # Standardize features
             features_scaled = self.scaler.fit_transform(features_for_clustering)
             
-            # التحقق من وجود قيم لا نهائية بعد التوحيد
             if not np.all(np.isfinite(features_scaled)):
                 logger.warning("⚠️ Non-finite values after scaling, using robust scaling")
-                # استخدام طريقة أكثر قوة
                 features_scaled = np.nan_to_num(features_scaled, nan=0.0, posinf=0.0, neginf=0.0)
             
             # Find optimal number of clusters
@@ -1063,7 +1054,7 @@ class AdvancedSalesAnalytics:
             insights.append(f"Declining performance: Average {avg_growth:.1f}% growth")
         
         # Growth consistency
-        growth_std = np.std(list(growth_rates.values()))  # أضف () هنا
+        growth_std = np.std(list(growth_rates.values()))
         if growth_std > 30:
             insights.append("Inconsistent growth patterns across team")
         

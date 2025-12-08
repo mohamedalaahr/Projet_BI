@@ -56,11 +56,10 @@ SQLSERVER = {
 
 ACCESS = {
     'DRIVER': '{Microsoft Access Driver (*.mdb, *.accdb)}',
-    # ✅ المسار الصحيح - الملف موجود في data/raw
     'DBQ': str(PROJECT_ROOT / 'data' / 'raw' / 'Northwind_2012.accdb')
 }
 
-# ملاحظة: إذا لم يكن Access متوفراً، سيعمل النظام بدون مشاكل مع SQL Server فقط
+
 
 # ============================================================================
 # DATA WAREHOUSE CONFIGURATION (Target)
